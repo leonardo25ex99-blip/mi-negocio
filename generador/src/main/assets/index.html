@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1F2433">
+<title>Generador Mi Negocio</title>
+<style>
+:root{--p:#1F2433;--p2:#3B4A6B;--gold:#E9C46A;--bg:#F5F4EF;--card:#fff;--line:#E7E4DC;--tx:#1B1B18;--mu:#7A776E;--ok:#1E7F5C;--bad:#B4412F;--warn:#9A6514;--r:16px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--tx);font-size:15px;line-height:1.35}
+button{font:inherit;color:inherit;cursor:pointer}
+.num,.amt{font-variant-numeric:tabular-nums}
+header.top{background:var(--p);color:#fff;padding:14px 16px;display:flex;gap:12px;align-items:center;position:sticky;top:0;z-index:5}
+.logo{width:42px;height:42px;border-radius:12px;background:#ffffff1f;object-fit:cover;display:grid;place-items:center;font-weight:700;color:var(--gold);flex:none;font-size:16px}
+.top h1{font-size:17px;margin:0;font-weight:650}
+.top small{opacity:.72;font-size:12px}
+main{padding:14px 14px 160px;max-width:720px;margin:0 auto}
+nav.tabs{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);display:flex;padding:6px 4px calc(6px + env(safe-area-inset-bottom));z-index:6}
+nav.tabs button{flex:1;background:none;border:0;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;color:var(--mu);padding:5px 0}
+nav.tabs button.on{color:var(--p);font-weight:650}
+nav.tabs button.on svg{stroke-width:2.2}
+svg.i{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+svg.s{width:18px;height:18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px;margin-bottom:12px}
+.btn{border:1px solid var(--line);background:#fff;color:var(--tx);border-radius:12px;padding:11px 14px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none}
+.btn.pri{background:var(--p);border-color:var(--p);color:#fff}
+.btn.gold{background:var(--gold);border-color:var(--gold);color:#3a2c05}
+.btn.bad{color:var(--bad)}
+.btn.ghost{background:transparent;border-color:transparent;color:var(--p2)}
+.btn.block{width:100%}
+.btn.sm{padding:7px 11px;font-size:13.5px;border-radius:10px}
+.btn:disabled{opacity:.5}
+input,select,textarea{font:inherit;width:100%;padding:12px;border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--tx);outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--p2);box-shadow:0 0 0 3px #3b4a6b22}
+label.f{display:block;margin:0 0 12px}
+label.f>span{display:block;font-size:12.5px;color:var(--mu);margin:0 0 5px;font-weight:600}
+.row{display:flex;gap:10px;align-items:center}
+.row>.f{flex:1}
+.sec{display:flex;justify-content:space-between;align-items:center;margin:18px 2px 10px;gap:10px}
+.sec h2{font-size:16px;margin:0}
+.mu{color:var(--mu)}.sm{font-size:12.5px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{border:1px solid var(--line);background:#fff;border-radius:99px;padding:7px 13px;white-space:nowrap;font-size:13.5px}
+.chip.on{background:var(--p);color:#fff;border-color:var(--p)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:10px}
+.pcard{background:#fff;border:1px solid var(--line);border-radius:var(--r);overflow:hidden;position:relative;text-align:left;padding:0}
+.ph{aspect-ratio:1/1;background:#EFEDE6 center/cover no-repeat;display:grid;place-items:center;color:#c4bfb2}
+.ph svg{width:38px;height:38px}
+.pcard .b{padding:9px 11px 11px}
+.pcard .n{font-weight:600;font-size:14px;line-height:1.2;height:2.4em;overflow:hidden}
+.pcard .pr{font-weight:750;color:var(--p);margin-top:4px;font-size:16px}
+.pcard .st{font-size:12px;color:var(--mu)}
+.pcard .q{position:absolute;top:8px;right:8px;background:var(--gold);color:#3a2c05;border-radius:99px;min-width:30px;height:30px;padding:0 8px;display:grid;place-items:center;font-weight:750;box-shadow:0 2px 8px #0003}
+.pcard.out{opacity:.45}
+.list .it{display:flex;gap:12px;align-items:center;padding:11px 0;border-bottom:1px solid var(--line);width:100%;background:none;border-left:0;border-right:0;border-top:0;text-align:left}
+.list .it:last-child{border-bottom:0}
+.thumb{width:48px;height:48px;border-radius:12px;background:#EFEDE6 center/cover no-repeat;flex:none;display:grid;place-items:center;color:#c4bfb2}
+.grow{flex:1;min-width:0}.ell{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.amt{font-weight:700;white-space:nowrap}
+.pos{color:var(--ok)}.neg{color:var(--bad)}
+.badge{font-size:11.5px;border-radius:99px;padding:3px 8px;font-weight:650;background:#EFEDE6;color:var(--mu);white-space:nowrap;display:inline-block}
+.badge.ok{background:#E3F1EA;color:var(--ok)}.badge.warn{background:#FBF0DA;color:var(--warn)}.badge.bad{background:#F6E2DE;color:var(--bad)}
+.cartbar{position:fixed;left:12px;right:12px;bottom:calc(72px + env(safe-area-inset-bottom));background:var(--p);color:#fff;border-radius:16px;padding:15px 16px;display:flex;justify-content:space-between;align-items:center;box-shadow:0 10px 26px #1f243366;z-index:6;border:0;font-weight:650;max-width:696px;margin:0 auto}
+.cartbar b{color:var(--gold);font-size:17px}
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:12px 14px}
+.kpi .l{font-size:12px;color:var(--mu);font-weight:600}
+.kpi .v{font-size:19px;font-weight:750;margin-top:3px;font-variant-numeric:tabular-nums}
+.kpi .d{font-size:11.5px;color:var(--mu)}
+.hero{background:linear-gradient(145deg,var(--p),var(--p2));color:#fff;border-radius:20px;padding:18px;margin-bottom:12px}
+.hero .l{opacity:.78;font-size:13px}
+.hero .v{font-size:32px;font-weight:780;letter-spacing:-.5px;margin:4px 0 8px;font-variant-numeric:tabular-nums}
+.hero .s{display:flex;gap:14px;font-size:13px;opacity:.92;flex-wrap:wrap}
+.per{display:flex;align-items:center;justify-content:space-between;margin:12px 0;gap:10px}
+.per button{border:1px solid var(--line);background:#fff;border-radius:10px;width:40px;height:40px;display:grid;place-items:center}
+.per b{font-size:15px;text-align:center}
+.bars{display:flex;align-items:flex-end;gap:3px;height:96px;margin-top:10px}
+.bars div{flex:1;background:var(--p2);border-radius:4px 4px 0 0;min-height:2px}
+.bars div.z{background:var(--line)}
+.barl{display:flex;gap:3px;font-size:10px;color:var(--mu);margin-top:4px}
+.barl span{flex:1;text-align:center;overflow:hidden}
+.prog{height:8px;background:#EFEDE6;border-radius:99px;overflow:hidden;margin:9px 0}
+.prog i{display:block;height:100%;background:var(--p2);border-radius:99px}
+.prog i.done{background:var(--gold)}
+.lines{font-size:13.5px}
+.lines div{display:flex;justify-content:space-between;padding:3px 0;gap:10px}
+.lines div.hl{font-weight:700;border-top:1px dashed var(--line);margin-top:4px;padding-top:7px}
+.sheetWrap{position:fixed;inset:0;z-index:20}
+.backdrop{position:absolute;inset:0;background:#0008;animation:fd .2s}
+.sheet{position:absolute;left:0;right:0;bottom:0;max-height:92vh;overflow:auto;background:var(--bg);border-radius:22px 22px 0 0;padding:8px 16px calc(22px + env(safe-area-inset-bottom));animation:up .22s ease-out;max-width:720px;margin:0 auto}
+.sheet .grab{width:40px;height:5px;border-radius:9px;background:#d5d1c6;margin:4px auto 10px}
+.sheet h3{margin:4px 0 14px;font-size:18px}
+@keyframes up{from{transform:translateY(40px);opacity:.4}}
+@keyframes fd{from{opacity:0}}
+.toast{position:fixed;left:50%;bottom:calc(150px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(16px);background:#1B1B18;color:#fff;padding:11px 16px;border-radius:12px;font-size:14px;opacity:0;pointer-events:none;transition:.25s;z-index:40;max-width:90vw;text-align:center}
+.toast.on{opacity:1;transform:translateX(-50%)}
+.auth{min-height:100vh;background:var(--p);padding:40px 18px;display:flex;flex-direction:column;justify-content:center}
+.auth .box{background:#fff;border-radius:22px;padding:20px;max-width:420px;width:100%;margin:0 auto}
+.brand{text-align:center;color:#fff;margin-bottom:22px}
+.brand .mark{width:64px;height:64px;border-radius:18px;background:#ffffff17;display:grid;place-items:center;margin:0 auto 12px;color:var(--gold)}
+.brand .mark svg{width:34px;height:34px}
+.brand h1{margin:0;font-size:24px}
+.brand p{margin:6px 0 0;opacity:.75;font-size:14px}
+.err{color:var(--bad);font-size:13.5px;min-height:18px;margin:4px 0 8px}
+.photo{display:flex;gap:12px;align-items:center;margin-bottom:14px}
+.photo .thumb{width:88px;height:88px;border-radius:18px}
+.photo .thumb svg{width:30px;height:30px}
+.photo .bt{display:flex;flex-direction:column;gap:8px;flex:1}
+.qty{display:flex;align-items:center;gap:6px}
+.qty button{width:34px;height:34px;border-radius:10px;border:1px solid var(--line);background:#fff;font-size:18px;display:grid;place-items:center}
+.qty b{min-width:26px;text-align:center}
+.big{font-size:30px;font-weight:780;font-variant-numeric:tabular-nums}
+.code{font-family:ui-monospace,Menlo,monospace;letter-spacing:3px;text-transform:uppercase;text-align:center;font-size:21px}
+.empty{text-align:center;color:var(--mu);padding:34px 12px}
+.empty svg{width:42px;height:42px;color:#c4bfb2;margin-bottom:8px}
+.banner{background:#FBF0DA;color:#6e4a0f;border-radius:12px;padding:10px 12px;font-size:13.5px;margin-bottom:12px}
+.hint{background:#EEF3F1;color:#24493f;border-radius:12px;padding:10px 12px;font-size:13px;margin-bottom:12px}
+.tot{display:flex;justify-content:space-between;align-items:baseline;margin:12px 0}
+.menu .it{padding:14px 0}
+.backrow{display:flex;align-items:center;gap:8px;margin:2px 0 10px}
+.backrow button{background:none;border:0;padding:6px;margin-left:-6px;display:grid;place-items:center}
+.backrow h2{margin:0;font-size:18px}
+.loading{min-height:100vh;display:grid;place-items:center;background:var(--p);color:#fff;font-size:15px}
+.tag{font-size:11px;color:var(--p2);font-weight:650}
+</style>
+</head>
+<body>
+<div id="app"><div class="loading">Cargando…</div></div>
+<div id="sheetWrap" class="sheetWrap" hidden><div class="backdrop" id="backdrop"></div><div class="sheet" id="sheet"></div></div>
+<div id="toast" class="toast"></div>
+<script src="fb/firebase-app-compat.js"></script>
+<script src="fb/firebase-auth-compat.js"></script>
+<script src="fb/firebase-firestore-compat.js"></script>
+<script src="firebase-config.js"></script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const DIA=86400000;
+const MES=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+const fFecha=t=>{const d=new Date(t);return d.getDate()+' '+MES[d.getMonth()]+' '+d.getFullYear()};
+const fCorta=t=>{const d=new Date(t);return d.getDate()+' '+MES[d.getMonth()]};
+const hace=t=>{if(!t)return '';const m=Math.round((Date.now()-t)/60000);if(m<1)return 'ahora';if(m<60)return 'hace '+m+' min';const h=Math.round(m/60);if(h<24)return 'hace '+h+' h';const d=Math.round(h/24);return d===1?'ayer':'hace '+d+' días'};
+const ini=s=>String(s||'?').trim().split(/\s+/).slice(0,2).map(w=>w[0]).join('').toUpperCase();
+const fmtCod=c=>c.slice(0,4)+'-'+c.slice(4);
+const IC={
+ key:'<circle cx="8" cy="12" r="4"/><path d="M12 12h9v3M18 12v3"/>',
+ bell:'<path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/>',
+ users:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c1.2-3.5 3.7-5.2 6.5-5.2s5.3 1.7 6.5 5.2"/><path d="M15.5 4.7a3.5 3.5 0 0 1 0 6.6M17.8 14.9c1.7.7 3 2.4 3.7 5.1"/>',
+ store:'<path d="M4 9l1.6-5h12.8L20 9z"/><path d="M4 9c0 1.7 1.3 3 3 3s3-1.3 3-3c0 1.7 1.3 3 2 3s2-1.3 2-3c0 1.7 1.3 3 3 3s3-1.3 3-3"/><path d="M5 12v8h14v-8M10 20v-5h4v5"/>',
+ out:'<path d="M14 4h5v16h-5M10 8l-4 4 4 4M6 12h10"/>',
+ share:'<circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="m8.2 10.8 7.6-3.6M8.2 13.2l7.6 3.6"/>',
+ copy:'<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/>',
+ trash:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',
+ next:'<path d="M9 5l7 7-7 7"/>',
+ check:'<path d="m5 12 5 5 9-10"/>',
+ search:'<circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.3-4.3"/>'
+};
+const ic=(n,c='')=>`<svg class="i ${c}" viewBox="0 0 24 24">${IC[n]||''}</svg>`;
+let tt=0;function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('on'),2600)}
+function errTxt(e){const c=String(e&&e.code||'').replace(/^(firestore|auth)\//,'');return({'invalid-credential':'Correo o contraseña incorrectos','invalid-login-credentials':'Correo o contraseña incorrectos','wrong-password':'Contraseña incorrecta','user-not-found':'No hay cuenta con ese correo','invalid-email':'Correo no válido','email-already-in-use':'Ese correo ya tiene cuenta: toca "Entrar"','weak-password':'Mínimo 6 caracteres','network-request-failed':'Sin internet','too-many-requests':'Demasiados intentos, espera un momento','permission-denied':'Sin permiso. ¿Publicaste las reglas de Firestore?','unavailable':'Sin conexión con el servidor'})[c]||(e&&e.message)||'Error'}
+function abrir(html,after){$('sheet').innerHTML='<div class="grab"></div>'+html;$('sheetWrap').hidden=false;if(after)after()}
+function cerrar(){$('sheetWrap').hidden=true;$('sheet').innerHTML='';S.abierta=null}
+$('backdrop').onclick=cerrar;
+function confirmar(txt,ok,btn,pel){abrir(`<h3>${esc(txt)}</h3><div class="row"><button class="btn block" id="cNo">Cancelar</button><button class="btn block ${pel?'bad':'pri'}" id="cSi">${esc(btn||'Aceptar')}</button></div>`,()=>{$('cNo').onclick=cerrar;$('cSi').onclick=()=>{cerrar();ok()}})}
+function compartir(t){if(window.Android&&Android.compartirTexto)Android.compartirTexto(t);else if(navigator.share)navigator.share({text:t}).catch(()=>{});else copiar(t)}
+function copiar(t){if(window.Android&&Android.copiar)Android.copiar(t);else{navigator.clipboard&&navigator.clipboard.writeText(t);toast('Copiado')}}
+
+const S={user:null,tab:'pend',cuentas:{},codigos:{},u:[],q:'',abierta:null};
+let FB,AUTH,DB;const col=n=>DB.collection('mn_'+n);
+function estado(c){if(!c.activa)return 'inactiva';if(c.vence>0&&c.vence<Date.now())return 'vencida';if(c.vence>0&&c.vence-Date.now()<7*DIA)return 'porvencer';return 'ok'}
+function badge(c){const st=estado(c);return st==='inactiva'?'<span class="badge warn">Sin activar</span>':st==='vencida'?'<span class="badge bad">Vencida</span>':st==='porvencer'?`<span class="badge warn">Vence ${fCorta(c.vence)}</span>`:c.vence?`<span class="badge ok">Hasta ${fCorta(c.vence)}</span>`:'<span class="badge ok">Permanente</span>'}
+
+function iniciar(){
+ FB=firebase.initializeApp(window.FIREBASE_CONFIG);AUTH=FB.auth();DB=FB.firestore();
+ AUTH.onAuthStateChanged(u=>{parar();S.user=u;if(!u)return pLogin();$('app').innerHTML='<div class="loading">Verificando…</div>';verificar()});
+}
+function parar(){S.u.forEach(f=>{try{f()}catch(e){}});S.u=[];cerrar()}
+function pLogin(nuevo){
+ $('app').innerHTML=`<div class="auth"><div class="brand"><div class="mark">${ic('key')}</div><h1>Generador</h1><p>Administración de cuentas de Mi Negocio</p></div><div class="box">
+ <h3 style="margin:2px 0 14px">${nuevo?'Crear cuenta de administrador':'Entrar como administrador'}</h3>
+ <form id="fL"><label class="f"><span>Correo</span><input name="email" type="email" required></label><label class="f"><span>Contraseña</span><input name="pass" type="password" minlength="6" required></label>
+ <div class="err" id="lErr"></div><button class="btn pri block">${nuevo?'Crear cuenta':'Entrar'}</button></form>
+ <button class="btn ghost block" id="alt" style="margin-top:8px">${nuevo?'Ya tengo cuenta':'Crear cuenta nueva'}</button></div></div>`;
+ $('alt').onclick=()=>pLogin(!nuevo);
+ $('fL').onsubmit=ev=>{ev.preventDefault();const f=ev.target;$('lErr').textContent=nuevo?'Creando…':'Entrando…';(nuevo?AUTH.createUserWithEmailAndPassword(f.email.value.trim(),f.pass.value):AUTH.signInWithEmailAndPassword(f.email.value.trim(),f.pass.value)).catch(e=>{$('lErr').textContent=errTxt(e)})};
+}
+async function verificar(){
+ const ref=col('config').doc('admin');
+ try{const s=await ref.get();
+  if(s.exists&&(s.data().admins||[]).includes(S.user.uid))return arrancar();
+  if(!s.exists){$('app').innerHTML=`<div class="auth"><div class="box"><h3>Configuración inicial</h3><p class="mu sm">Todavía no hay administrador. Esta cuenta (<b>${esc(S.user.email)}</b>) quedará como el administrador de Mi Negocio.</p><div class="err" id="iErr"></div><button class="btn pri block" id="si">Ser el administrador</button><button class="btn ghost block" id="no" style="margin-top:8px">Cerrar sesión</button></div></div>`;
+   $('no').onclick=()=>AUTH.signOut();$('si').onclick=()=>ref.set({admins:[S.user.uid],creado:Date.now()}).then(arrancar).catch(e=>{$('iErr').textContent=errTxt(e)});return}
+  $('app').innerHTML=`<div class="auth"><div class="box"><h3>Sin acceso</h3><p class="mu sm">La cuenta ${esc(S.user.email)} no es administrador.</p><button class="btn pri block" id="no">Cerrar sesión</button></div></div>`;$('no').onclick=()=>AUTH.signOut();
+ }catch(e){$('app').innerHTML=`<div class="auth"><div class="box"><h3>No se pudo conectar</h3><p class="err">${esc(errTxt(e))}</p><div class="row"><button class="btn block" id="no">Salir</button><button class="btn pri block" id="re">Reintentar</button></div></div></div>`;$('no').onclick=()=>AUTH.signOut();$('re').onclick=verificar}
+}
+function arrancar(){
+ render();
+ S.u.push(col('cuentas').onSnapshot(qs=>{const o={};qs.forEach(d=>{o[d.id]={id:d.id,...d.data()}});S.cuentas=o;pintar()},e=>toast(errTxt(e))));
+ S.u.push(col('codigos').onSnapshot(qs=>{const o={};qs.forEach(d=>{o[d.id]={id:d.id,...d.data()}});S.codigos=o;pintar()},e=>toast(errTxt(e))));
+}
+function pendientes(){return Object.values(S.cuentas).filter(c=>estado(c)!=='ok').sort((a,b)=>(b.solicitado||0)-(a.solicitado||0))}
+function render(){
+ $('app').innerHTML=`<header class="top"><div class="logo">${ic('key')}</div><div class="grow"><h1>Generador Mi Negocio</h1><small>${esc(S.user.email)}</small></div><button class="btn sm" id="out" style="background:#ffffff1a;border:0;color:#fff">${ic('out','s')}</button></header><main id="main"></main>
+ <nav class="tabs">${[['pend','bell','Solicitudes'],['cuentas','users','Cuentas'],['codigos','key','Códigos']].map(([k,i,l])=>`<button data-tab="${k}" class="${S.tab===k?'on':''}">${ic(i)}<span>${l}<span id="n_${k}"></span></span></button>`).join('')}</nav>`;
+ $('out').onclick=()=>confirmar('¿Cerrar sesión?',()=>AUTH.signOut(),'Salir',true);
+ document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{S.tab=b.dataset.tab;document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('on',x===b));pintar();scrollTo(0,0)});
+ pintar();
+}
+function fila(c,sub){return `<button class="it" data-c="${c.id}"${sub?' style="padding-left:18px"':''}><div class="thumb" style="border-radius:${c.rol==='super'?'12px':'50%'};font-weight:700;color:var(--p2)">${c.rol==='super'?ic('store','s'):esc(ini(c.nombre))}</div><div class="grow"><div class="ell" style="font-weight:650">${esc(c.rol==='super'?(c.negocio||c.nombre):c.nombre)}</div><div class="sm mu ell">${c.rol==='super'?'Super · '+esc(c.nombre):'Usuario'+(sub?'':' · '+esc(c.negocio||''))} · ${esc(c.correo)}</div></div>${badge(c)}</button>`}
+function pintar(){
+ const m=$('main');if(!m)return;const np=pendientes().length;const e=$('n_pend');if(e)e.textContent=np?' ('+np+')':'';
+ if(S.tab==='pend'){const ps=pendientes();
+  m.innerHTML=`<div class="hint">Aquí aparecen las cuentas nuevas, vencidas o por vencer. Toca una para generarle su código.</div><div class="card list" style="padding:2px 14px">${ps.length?ps.map(c=>fila(c)).join(''):`<div class="empty">${ic('check')}<div>No hay solicitudes pendientes.</div></div>`}</div>
+  ${ps.length?'<p class="sm mu" style="text-align:center">'+ps.filter(c=>c.solicitado).length+' con aviso enviado · el más reciente '+hace(Math.max(...ps.map(c=>c.solicitado||0)))+'</p>':''}`;
+ }else if(S.tab==='cuentas'){
+  const q=S.q.trim().toLowerCase();const all=Object.values(S.cuentas);
+  const ok=c=>!q||[c.nombre,c.correo,c.negocio].some(x=>String(x||'').toLowerCase().includes(q));
+  const sups=all.filter(c=>c.rol==='super').sort((a,b)=>String(a.negocio).localeCompare(b.negocio));
+  const hijos=id=>all.filter(c=>c.rol==='usuario'&&c.superId===id).sort((a,b)=>String(a.nombre).localeCompare(b.nombre));
+  const huerf=all.filter(c=>c.rol==='usuario'&&!S.cuentas[c.superId]);
+  const bloques=sups.map(s=>{const hs=hijos(s.id);const vis=ok(s)||hs.some(ok);if(!vis)return '';return `<div class="card list" style="padding:2px 14px">${fila(s)}${hs.filter(h=>ok(h)||ok(s)).map(h=>fila(h,true)).join('')}${hs.length?'':'<p class="sm mu" style="margin:0 0 10px 60px">Sin usuarios</p>'}</div>`}).join('');
+  m.innerHTML=`<div class="kpis"><div class="kpi"><div class="l">Negocios (Super)</div><div class="v">${sups.length}</div></div><div class="kpi"><div class="l">Usuarios</div><div class="v">${all.length-sups.length}</div></div></div>
+  <div class="search"><input id="q" type="search" placeholder="Buscar por nombre, correo o negocio" value="${esc(S.q)}"></div>
+  ${bloques||'<div class="empty">Sin cuentas.</div>'}${huerf.filter(ok).length?`<div class="sec"><h2>Sin negocio</h2></div><div class="card list" style="padding:2px 14px">${huerf.filter(ok).map(h=>fila(h)).join('')}</div>`:''}`;
+  $('q').oninput=e=>{S.q=e.target.value;const p=e.target.selectionStart;pintar();const n=$('q');n.focus();n.setSelectionRange(p,p)};
+ }else{
+  const cs=Object.values(S.codigos).sort((a,b)=>(b.creado||0)-(a.creado||0));const sin=cs.filter(c=>!c.usado);
+  m.innerHTML=`<div class="kpis"><div class="kpi"><div class="l">Sin usar</div><div class="v">${sin.length}</div></div><div class="kpi"><div class="l">Usados</div><div class="v">${cs.length-sin.length}</div></div></div>
+  <div class="card list" style="padding:2px 14px">${cs.length?cs.slice(0,300).map(k=>`<div class="it"><div class="grow"><div class="code" style="text-align:left;font-size:16px;letter-spacing:2px">${fmtCod(k.id)}</div><div class="sm mu ell">${esc(k.nombre||'')} · ${k.meses?k.meses+' mes'+(k.meses===1?'':'es'):'Permanente'} · ${fCorta(k.creado)}</div></div>${k.usado?`<span class="badge ok">Usado ${fCorta(k.usadoEn||k.creado)}</span>`:`<button class="btn sm" data-sh="${k.id}">${ic('share','s')}</button><button class="btn sm bad" data-del="${k.id}">${ic('trash','s')}</button>`}</div>`).join(''):'<div class="empty">Aún no generas códigos.</div>'}</div>`;
+  m.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>confirmar('¿Borrar el código '+fmtCod(b.dataset.del)+'? Ya no se podrá usar.',()=>col('codigos').doc(b.dataset.del).delete().catch(e=>toast(errTxt(e))),'Borrar',true));
+  m.querySelectorAll('[data-sh]').forEach(b=>b.onclick=()=>compartir(textoCod(S.codigos[b.dataset.sh])));
+ }
+ m.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>sCuenta(b.dataset.c));
+ if(S.abierta&&S.cuentas[S.abierta]&&!$('sheetWrap').hidden&&!S.mostrandoCod)sCuenta(S.abierta);
+}
+function textoCod(k){return `Tu código de activación de *Mi Negocio* es:\n\n*${fmtCod(k.id)}*\n\nLicencia: ${k.meses?k.meses+' mes'+(k.meses===1?'':'es'):'permanente'}.\nAbre la app, entra con tu correo (${k.correo||''}) y escribe el código.`}
+function genCodigo(){const a='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';const r=new Uint32Array(8);crypto.getRandomValues(r);let s='';for(const x of r)s+=a[x%a.length];return s}
+function sCuenta(id){
+ const c=S.cuentas[id];if(!c)return;S.abierta=id;S.mostrandoCod=false;
+ const sup=c.rol==='super'?null:S.cuentas[c.superId];
+ const pend=Object.values(S.codigos).filter(k=>k.uid===id&&!k.usado);
+ abrir(`<div class="row" style="margin-bottom:12px"><div class="thumb" style="font-weight:700;color:var(--p2)">${c.rol==='super'?ic('store'):esc(ini(c.nombre))}</div><div class="grow"><h3 style="margin:0">${esc(c.nombre)}</h3><div class="sm mu">${c.rol==='super'?'Super de '+esc(c.negocio||''):'Usuario de '+esc(sup?sup.negocio:c.negocio||'—')}</div></div>${badge(c)}</div>
+ <div class="card lines"><div><span class="mu">Correo</span><span>${esc(c.correo)}</span></div><div><span class="mu">Registrada</span><span>${c.creado?fFecha(c.creado):'—'}</span></div>
+ <div><span class="mu">Licencia</span><span>${c.activa?(c.vence?(c.vence<Date.now()?'Venció ':'Hasta ')+fFecha(c.vence):'Permanente'):'Sin activar'}</span></div>${c.solicitado&&estado(c)!=='ok'?`<div><span class="mu">Pidió activación</span><span>${hace(c.solicitado)}</span></div>`:''}</div>
+ <div class="sec" style="margin-top:6px"><h2>Generar código</h2></div>
+ <div class="chips" id="ms" style="margin-bottom:12px">${[[1,'1 mes'],[3,'3 meses'],[6,'6 meses'],[12,'12 meses'],[0,'Permanente']].map(([v,l])=>`<button class="chip ${v===1?'on':''}" data-m="${v}">${l}</button>`).join('')}</div>
+ <button class="btn pri block" id="gen">${ic('key','s')} Generar código</button>
+ ${c.activa&&c.vence>Date.now()?'<p class="sm mu" style="margin:8px 2px 0">Si la cuenta está vigente, los meses se suman a partir de su fecha de vencimiento.</p>':''}
+ ${pend.length?`<div class="sec"><h2>Códigos sin usar</h2></div><div class="card list" style="padding:2px 14px">${pend.map(k=>`<div class="it"><div class="grow"><div class="code" style="text-align:left;font-size:16px">${fmtCod(k.id)}</div><div class="sm mu">${k.meses?k.meses+' mes'+(k.meses===1?'':'es'):'Permanente'} · ${fCorta(k.creado)}</div></div><button class="btn sm" data-sh="${k.id}">${ic('share','s')}</button><button class="btn sm bad" data-del="${k.id}">${ic('trash','s')}</button></div>`).join('')}</div>`:''}
+ <div class="sec"><h2>Cuenta</h2></div>
+ ${c.activa?'<button class="btn block" id="des">Desactivar cuenta</button>':''}
+ <button class="btn bad block" id="del" style="margin-top:8px">Eliminar cuenta</button>`,()=>{
+  let meses=1;const sh=$('sheet');
+  sh.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{meses=+b.dataset.m;sh.querySelectorAll('[data-m]').forEach(x=>x.classList.toggle('on',x===b))});
+  $('gen').onclick=async()=>{
+   if(meses>0&&c.activa&&c.vence===0){toast('Esta cuenta ya es permanente');return}
+   $('gen').disabled=true;const code=genCodigo();
+   const k={uid:id,nombre:c.nombre,correo:c.correo,rol:c.rol,meses,usado:false,creado:Date.now()};
+   try{await col('codigos').doc(code).set(k);mostrarCodigo({id:code,...k})}catch(e){toast(errTxt(e));$('gen').disabled=false}};
+  sh.querySelectorAll('[data-sh]').forEach(b=>b.onclick=()=>compartir(textoCod(S.codigos[b.dataset.sh])));
+  sh.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>col('codigos').doc(b.dataset.del).delete().then(()=>toast('Código borrado')).catch(e=>toast(errTxt(e))));
+  if($('des'))$('des').onclick=()=>confirmar('¿Desactivar a '+c.nombre+'? No podrá usar la app hasta que le des un código nuevo.',()=>col('cuentas').doc(id).update({activa:false}).then(()=>toast('Cuenta desactivada')).catch(e=>toast(errTxt(e))),'Desactivar',true);
+  $('del').onclick=()=>confirmar('¿Eliminar la cuenta de '+c.nombre+'? Ya no podrá entrar a Mi Negocio.',()=>col('cuentas').doc(id).delete().then(()=>toast('Cuenta eliminada')).catch(e=>toast(errTxt(e))),'Eliminar',true);
+ });
+}
+function mostrarCodigo(k){
+ S.mostrandoCod=true;
+ $('sheet').innerHTML=`<div class="grab"></div><h3>Código para ${esc(k.nombre)}</h3>
+ <div class="card" style="text-align:center;padding:22px 14px"><div class="code" style="font-size:30px;font-weight:750;color:var(--p)">${fmtCod(k.id)}</div><div class="sm mu" style="margin-top:8px">${k.meses?k.meses+' mes'+(k.meses===1?'':'es'):'Licencia permanente'} · solo sirve para ${esc(k.correo)}</div></div>
+ <button class="btn pri block" id="sh">${ic('share','s')} Enviar por WhatsApp</button><button class="btn block" id="cp" style="margin-top:8px">${ic('copy','s')} Copiar código</button><button class="btn ghost block" id="lis" style="margin-top:8px">Listo</button>`;
+ $('sh').onclick=()=>compartir(textoCod(k));$('cp').onclick=()=>copiar(fmtCod(k.id));$('lis').onclick=cerrar;
+}
+window.atras=()=>{if(!$('sheetWrap').hidden){cerrar();return true}if(S.user&&S.tab!=='pend'&&$('main')){S.tab='pend';render();return true}return false};
+iniciar();
+</script>
+</body>
+</html>

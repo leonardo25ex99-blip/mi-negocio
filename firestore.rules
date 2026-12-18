@@ -1,0 +1,160 @@
+rules_version = '2';
+
+// Reglas para Cobros Escolares + Mi Negocio (mismo proyecto de Firebase).
+// Cópialas COMPLETAS en Firebase › Firestore Database › Reglas y toca "Publicar".
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signed() { return request.auth != null; }
+    function escuela() { return /databases/$(database)/documents/config/escuela; }
+    function isAdmin() {
+      return signed() && exists(escuela()) && request.auth.uid in get(escuela()).data.admins;
+    }
+    function perfilRef() { return /databases/$(database)/documents/usuarios/$(request.auth.uid); }
+    function miGrupo() { return get(perfilRef()).data.grupoId; }
+    function deMiGrupo(g) { return signed() && exists(perfilRef()) && miGrupo() == g; }
+    function grupoExiste(g) { return exists(/databases/$(database)/documents/grupos/$(g)); }
+
+    // Escuela: el primero que la crea queda como administrador.
+    match /config/escuela {
+      allow get: if signed();
+      allow create: if signed() && request.resource.data.admins == [request.auth.uid];
+      allow update: if isAdmin();
+    }
+
+    // Perfil de cada persona.
+    match /usuarios/{uid} {
+      allow get: if signed() && (request.auth.uid == uid || isAdmin());
+      allow list: if isAdmin();
+      allow create: if signed() && request.auth.uid == uid && (
+        (request.resource.data.rol == 'maestra' && grupoExiste(request.resource.data.grupoId)) ||
+        (request.resource.data.rol == 'admin' && isAdmin())
+      );
+      allow update: if isAdmin() || (signed() && request.auth.uid == uid
+                        && request.resource.data.rol == resource.data.rol
+                        && request.resource.data.grupoId == resource.data.grupoId);
+      allow delete: if isAdmin();
+    }
+
+    // Grupos: el id del documento es el código que se le da a la maestra.
+    match /grupos/{g} {
+      allow get: if signed();
+      allow list: if isAdmin();
+      allow create, delete: if isAdmin();
+      allow update: if isAdmin() || deMiGrupo(g);
+    }
+
+    // Datos de cobranza: cada grupo ve y edita solo lo suyo; el administrador ve todo.
+    match /{col}/{id} {
+      allow read: if (col in ['eventos', 'gastos', 'alumnos', 'abonos'])
+                  && (isAdmin() || deMiGrupo(resource.data.grupoId));
+      allow create: if (col in ['eventos', 'gastos', 'alumnos', 'abonos'])
+                    && (isAdmin() || deMiGrupo(request.resource.data.grupoId));
+      allow update: if (col in ['eventos', 'gastos', 'alumnos', 'abonos'])
+                    && (isAdmin() || (deMiGrupo(resource.data.grupoId)
+                        && request.resource.data.grupoId == resource.data.grupoId));
+      allow delete: if (col in ['eventos', 'gastos', 'alumnos', 'abonos'])
+                    && (isAdmin() || deMiGrupo(resource.data.grupoId));
+    }
+  
+    // =====================================================================
+    //  MI NEGOCIO  (colecciones mn_*)
+    // =====================================================================
+    function mnCuentaRef(u) { return /databases/$(database)/documents/mn_cuentas/$(u); }
+    function mnAdminRef() { return /databases/$(database)/documents/mn_config/admin; }
+    function mnAdmin() {
+      return signed() && exists(mnAdminRef()) && request.auth.uid in get(mnAdminRef()).data.admins;
+    }
+    function mnYo() { return get(mnCuentaRef(request.auth.uid)).data; }
+    function mnActivo() {
+      return signed() && exists(mnCuentaRef(request.auth.uid))
+        && mnYo().activa == true
+        && (mnYo().vence == 0 || mnYo().vence > request.time.toMillis());
+    }
+    function mnSuperActivo() { return mnActivo() && mnYo().rol == 'super'; }
+    // Fecha base para sumar meses: la de vencimiento si sigue vigente, si no, hoy.
+    function mnBase(c) {
+      return (c.activa == true && c.vence > request.time.toMillis()) ? c.vence : request.time.toMillis();
+    }
+    // Activación con código: el código es de esta cuenta, no se ha usado,
+    // se marca como usado en el mismo guardado y la fecha corresponde a los meses.
+    function mnActivacionValida(u) {
+      let codRef = /databases/$(database)/documents/mn_codigos/$(request.resource.data.codigo);
+      let k = get(codRef).data;
+      return exists(codRef)
+        && k.uid == u
+        && k.usado == false
+        && getAfter(codRef).data.usado == true
+        && request.resource.data.activa == true
+        && (k.meses == 0
+              ? request.resource.data.vence == 0
+              : (request.resource.data.vence > request.time.toMillis()
+                 && request.resource.data.vence <= mnBase(resource.data) + k.meses * 2678400000 + 172800000));
+    }
+
+    match /mn_config/admin {
+      allow get: if signed();
+      allow create: if signed() && request.resource.data.admins == [request.auth.uid];
+      allow update: if mnAdmin();
+    }
+
+    match /mn_cuentas/{u} {
+      allow get: if signed() && (request.auth.uid == u || mnAdmin() || resource.data.superId == request.auth.uid);
+      allow list: if mnAdmin() || (signed() && resource.data.superId == request.auth.uid);
+      allow create: if signed()
+        && request.resource.data.activa == false
+        && request.resource.data.vence == 0
+        && request.resource.data.codigo == ''
+        && (
+          // Un negocio nuevo se registra a sí mismo
+          (request.auth.uid == u && request.resource.data.rol == 'super' && request.resource.data.superId == '')
+          // Un Super activo da de alta a sus usuarios
+          || (request.auth.uid != u && mnSuperActivo() && request.resource.data.rol == 'usuario'
+              && request.resource.data.superId == request.auth.uid)
+        );
+      allow update: if mnAdmin()
+        || (signed() && request.auth.uid == u
+            && request.resource.data.diff(resource.data).affectedKeys()
+                 .hasOnly(['activa', 'vence', 'codigo', 'activadoEn', 'solicitado', 'nombre'])
+            && (request.resource.data.diff(resource.data).affectedKeys()
+                 .hasAny(['activa', 'vence', 'codigo', 'activadoEn']) == false
+                || mnActivacionValida(u)))
+        || (signed() && resource.data.superId == request.auth.uid
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['nombre']));
+      allow delete: if mnAdmin() || (signed() && resource.data.superId == request.auth.uid);
+    }
+
+    match /mn_codigos/{k} {
+      allow get: if signed();
+      allow list, create, delete: if mnAdmin();
+      allow update: if mnAdmin()
+        || (signed() && resource.data.uid == request.auth.uid && resource.data.usado == false
+            && request.resource.data.usado == true
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['usado', 'usadoEn']));
+    }
+
+    match /mn_negocios/{s} {
+      allow get: if signed();
+      allow create, update: if request.auth.uid == s && mnSuperActivo();
+    }
+
+    // Datos de venta: cada usuario solo los suyos; su Super y el admin pueden verlos.
+    match /{c}/{id} {
+      allow read: if (c in ['mn_productos', 'mn_ventas', 'mn_gastos', 'mn_regalos'])
+        && signed()
+        && (resource.data.uid == request.auth.uid || resource.data.superId == request.auth.uid || mnAdmin());
+      allow create: if (c in ['mn_productos', 'mn_ventas', 'mn_gastos', 'mn_regalos'])
+        && mnActivo()
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.superId == mnYo().superId;
+      allow update: if (c in ['mn_productos', 'mn_ventas', 'mn_gastos', 'mn_regalos'])
+        && mnActivo()
+        && resource.data.uid == request.auth.uid
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.superId == resource.data.superId;
+      allow delete: if (c in ['mn_productos', 'mn_ventas', 'mn_gastos', 'mn_regalos'])
+        && mnActivo()
+        && resource.data.uid == request.auth.uid;
+    }
+  }
+}

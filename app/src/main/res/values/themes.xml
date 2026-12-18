@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="principal">#0F3D33</color>
+    <style name="Theme.MiNegocio" parent="Theme.AppCompat.Light.NoActionBar">
+        <item name="colorPrimary">@color/principal</item>
+        <item name="colorPrimaryDark">@color/principal</item>
+        <item name="android:statusBarColor">@color/principal</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowBackground">@color/principal</item>
+    </style>
+</resources>
