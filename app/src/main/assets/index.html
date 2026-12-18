@@ -281,12 +281,10 @@ function pLogin(modo){
   </form>
   ${nuevo?`<button class="btn ghost block" id="lAlt" style="margin-top:8px">Ya tengo cuenta</button>`:
    `<button class="btn ghost block" id="lOlv" style="margin-top:6px">Olvidé mi contraseña</button>
-   <div style="border-top:1px solid var(--line);margin:12px 0 10px"></div>
-   <button class="btn block" id="lAlt">Registrar mi negocio</button>
-   <p class="sm mu" style="text-align:center;margin:12px 0 0">¿Eres usuario de un negocio? Tu Super te da tu correo y contraseña.</p>`}
+   <p class="sm mu" style="text-align:center;margin:12px 0 0">¿No tienes cuenta? Pídela al administrador (si eres Super) o a tu Super (si eres usuario).</p>`}
  </div></div>`;
  const er=e=>{$('lErr').textContent=errTxt(e);S.registrando=null};
- $('lAlt').onclick=()=>pLogin(nuevo?'entrar':'nuevo');
+ if($('lAlt'))$('lAlt').onclick=()=>pLogin(nuevo?'entrar':'nuevo');
  if($('lOlv'))$('lOlv').onclick=()=>{const em=$('fL').email.value.trim();if(!em){$('lErr').textContent='Escribe tu correo primero';return}AUTH.sendPasswordResetEmail(em).then(()=>{$('lErr').textContent='Te enviamos un correo para cambiar tu contraseña'}).catch(er)};
  $('fL').onsubmit=async ev=>{ev.preventDefault();const f=ev.target;const em=f.email.value.trim(),pw=f.pass.value;
   if(!nuevo){$('lErr').textContent='Entrando…';AUTH.signInWithEmailAndPassword(em,pw).catch(er);return}
@@ -301,13 +299,9 @@ function crearCuentaSuper(uid,nombre,negocio,correo){
 function pSinCuenta(){
  $('app').innerHTML=`<div class="auth">${marca()}<div class="box">
   <h3 style="margin:2px 0 6px">Esta cuenta no está en Mi Negocio</h3>
-  <p class="mu sm" style="margin:0 0 14px">${esc(S.user.email||'')} — si eres usuario de un negocio, pide a tu Super que te dé de alta. Si tienes tu propio negocio, regístralo aquí.</p>
-  <form id="fS"><label class="f"><span>Tu nombre</span><input name="nombre" required></label>
-  <label class="f"><span>Nombre del negocio</span><input name="negocio" required></label>
-  <div class="err" id="sErr"></div><button class="btn pri block">Registrar mi negocio</button></form>
-  <button class="btn ghost block" id="sOut" style="margin-top:8px">Cerrar sesión</button></div></div>`;
+  <p class="mu sm" style="margin:0 0 14px">${esc(S.user.email||'')} no tiene acceso. Pide tu cuenta al administrador (si eres Super) o a tu Super (si eres usuario).</p>
+  <button class="btn pri block" id="sOut">Cerrar sesión</button></div></div>`;
  $('sOut').onclick=()=>AUTH.signOut();
- $('fS').onsubmit=ev=>{ev.preventDefault();const f=ev.target;$('sErr').textContent='Guardando…';crearCuentaSuper(me(),f.nombre.value.trim(),f.negocio.value.trim(),S.user.email||'').catch(e=>{$('sErr').textContent=errTxt(e)})};
 }
 function pActivar(st){
  const c=S.cuenta;const venc=st==='vencida';

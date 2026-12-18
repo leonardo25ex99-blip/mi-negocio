@@ -226,10 +226,12 @@ function pintar(){
   const hijos=id=>all.filter(c=>c.rol==='usuario'&&c.superId===id).sort((a,b)=>String(a.nombre).localeCompare(b.nombre));
   const huerf=all.filter(c=>c.rol==='usuario'&&!S.cuentas[c.superId]);
   const bloques=sups.map(s=>{const hs=hijos(s.id);const vis=ok(s)||hs.some(ok);if(!vis)return '';return `<div class="card list" style="padding:2px 14px">${fila(s)}${hs.filter(h=>ok(h)||ok(s)).map(h=>fila(h,true)).join('')}${hs.length?'':'<p class="sm mu" style="margin:0 0 10px 60px">Sin usuarios</p>'}</div>`}).join('');
-  m.innerHTML=`<div class="kpis"><div class="kpi"><div class="l">Negocios (Super)</div><div class="v">${sups.length}</div></div><div class="kpi"><div class="l">Usuarios</div><div class="v">${all.length-sups.length}</div></div></div>
+  m.innerHTML=`<div class="row" style="margin-bottom:12px"><button class="btn pri block" id="nSup">+ Nuevo Super</button><button class="btn block" id="nUsu">+ Nuevo usuario</button></div>
+  <div class="kpis"><div class="kpi"><div class="l">Negocios (Super)</div><div class="v">${sups.length}</div></div><div class="kpi"><div class="l">Usuarios</div><div class="v">${all.length-sups.length}</div></div></div>
   <div class="search"><input id="q" type="search" placeholder="Buscar por nombre, correo o negocio" value="${esc(S.q)}"></div>
   ${bloques||'<div class="empty">Sin cuentas.</div>'}${huerf.filter(ok).length?`<div class="sec"><h2>Sin negocio</h2></div><div class="card list" style="padding:2px 14px">${huerf.filter(ok).map(h=>fila(h)).join('')}</div>`:''}`;
   $('q').oninput=e=>{S.q=e.target.value;const p=e.target.selectionStart;pintar();const n=$('q');n.focus();n.setSelectionRange(p,p)};
+  $('nSup').onclick=()=>sCrear('super');$('nUsu').onclick=()=>sCrear('usuario');
  }else{
   const cs=Object.values(S.codigos).sort((a,b)=>(b.creado||0)-(a.creado||0));const sin=cs.filter(c=>!c.usado);
   m.innerHTML=`<div class="kpis"><div class="kpi"><div class="l">Sin usar</div><div class="v">${sin.length}</div></div><div class="kpi"><div class="l">Usados</div><div class="v">${cs.length-sin.length}</div></div></div>
@@ -254,6 +256,7 @@ function sCuenta(id){
  <button class="btn pri block" id="gen">${ic('key','s')} Generar código</button>
  ${c.activa&&c.vence>Date.now()?'<p class="sm mu" style="margin:8px 2px 0">Si la cuenta está vigente, los meses se suman a partir de su fecha de vencimiento.</p>':''}
  ${pend.length?`<div class="sec"><h2>Códigos sin usar</h2></div><div class="card list" style="padding:2px 14px">${pend.map(k=>`<div class="it"><div class="grow"><div class="code" style="text-align:left;font-size:16px">${fmtCod(k.id)}</div><div class="sm mu">${k.meses?k.meses+' mes'+(k.meses===1?'':'es'):'Permanente'} · ${fCorta(k.creado)}</div></div><button class="btn sm" data-sh="${k.id}">${ic('share','s')}</button><button class="btn sm bad" data-del="${k.id}">${ic('trash','s')}</button></div>`).join('')}</div>`:''}
+ ${c.rol==='super'?`<button class="btn block" id="addU" style="margin-top:14px">+ Agregar usuario a este negocio</button>`:''}
  <div class="sec"><h2>Cuenta</h2></div>
  ${c.activa?'<button class="btn block" id="des">Desactivar cuenta</button>':''}
  <button class="btn bad block" id="del" style="margin-top:8px">Eliminar cuenta</button>`,()=>{
@@ -266,9 +269,50 @@ function sCuenta(id){
    try{await col('codigos').doc(code).set(k);mostrarCodigo({id:code,...k})}catch(e){toast(errTxt(e));$('gen').disabled=false}};
   sh.querySelectorAll('[data-sh]').forEach(b=>b.onclick=()=>compartir(textoCod(S.codigos[b.dataset.sh])));
   sh.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>col('codigos').doc(b.dataset.del).delete().then(()=>toast('Código borrado')).catch(e=>toast(errTxt(e))));
+  if($('addU'))$('addU').onclick=()=>sCrear('usuario',id);
   if($('des'))$('des').onclick=()=>confirmar('¿Desactivar a '+c.nombre+'? No podrá usar la app hasta que le des un código nuevo.',()=>col('cuentas').doc(id).update({activa:false}).then(()=>toast('Cuenta desactivada')).catch(e=>toast(errTxt(e))),'Desactivar',true);
   $('del').onclick=()=>confirmar('¿Eliminar la cuenta de '+c.nombre+'? Ya no podrá entrar a Mi Negocio.',()=>col('cuentas').doc(id).delete().then(()=>toast('Cuenta eliminada')).catch(e=>toast(errTxt(e))),'Eliminar',true);
  });
+}
+
+function sCrear(rol,superId){
+ const sups=Object.values(S.cuentas).filter(c=>c.rol==='super').sort((a,b)=>String(a.negocio).localeCompare(b.negocio));
+ if(rol==='usuario'&&!sups.length){toast('Primero crea un Super (negocio)');return}
+ S.abierta=null;S.mostrandoCod=true;
+ abrir(`<h3>${rol==='super'?'Nuevo Super (negocio)':'Nuevo usuario'}</h3><form id="fC">
+ ${rol==='usuario'?`<label class="f"><span>Negocio al que pertenece</span><select name="sup">${sups.map(x=>`<option value="${x.id}" ${x.id===superId?'selected':''}>${esc(x.negocio||x.nombre)} — ${esc(x.nombre)}</option>`).join('')}</select></label>`:''}
+ <label class="f"><span>Nombre</span><input name="nombre" required></label>
+ ${rol==='super'?'<label class="f"><span>Nombre del negocio</span><input name="negocio" required></label>':''}
+ <label class="f"><span>Correo (con este entra)</span><input name="email" type="email" required></label>
+ <label class="f"><span>Contraseña</span><div class="row"><input name="pass" required minlength="6" style="flex:1"><button type="button" class="btn" id="gp">Generar</button></div></label>
+ <label class="f"><span>Licencia</span><div class="chips" id="lm">${[[1,'1 mes'],[3,'3 meses'],[6,'6 meses'],[12,'12 meses'],[0,'Permanente'],[-1,'Sin código']].map(([v,l])=>`<button type="button" class="chip ${v===1?'on':''}" data-m="${v}">${l}</button>`).join('')}</div></label>
+ <div class="err" id="cErr"></div><button class="btn pri block">Crear cuenta</button></form>`,()=>{
+  let meses=1;const F=$('fC');
+  $('lm').querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{meses=+b.dataset.m;$('lm').querySelectorAll('.chip').forEach(x=>x.classList.toggle('on',x===b))});
+  $('gp').onclick=()=>{const a='abcdefghjkmnpqrstuvwxyz23456789';let p='';for(let i=0;i<8;i++)p+=a[Math.floor(Math.random()*a.length)];F.pass.value=p};
+  F.onsubmit=async ev=>{ev.preventDefault();const btn=F.querySelector('button.pri');btn.disabled=true;$('cErr').textContent='Creando…';
+   const nombre=F.nombre.value.trim(),correo=F.email.value.trim().toLowerCase(),pass=F.pass.value;
+   const sup=rol==='usuario'?S.cuentas[F.sup.value]:null;const negocio=rol==='super'?F.negocio.value.trim():(sup.negocio||'');
+   try{
+    const uid=await crearCuenta(nombre,negocio,correo,pass);
+    if(rol==='usuario')await col('cuentas').doc(uid).update({rol:'usuario',superId:sup.id,negocio});
+    let code='';
+    if(meses>=0){code=genCodigo();await col('codigos').doc(code).set({uid,nombre,correo,rol,meses,usado:false,creado:Date.now()})}
+    const lic=meses<0?'':meses===0?'permanente':meses+' mes'+(meses===1?'':'es');
+    const txt=`Hola ${nombre}, ya tienes cuenta en *Mi Negocio*${negocio?' ('+negocio+')':''}.\n\nCorreo: ${correo}\nContraseña: ${pass}${code?`\nCódigo de activación: *${fmtCod(code)}* (${lic})`:''}\n\nInstala la app, entra con tu correo y contraseña${code?' y escribe el código':''}.`;
+    $('sheet').innerHTML=`<div class="grab"></div><h3>Cuenta creada ✓</h3><div class="card lines"><div><span class="mu">Tipo</span><b>${rol==='super'?'Super':'Usuario'}</b></div><div><span class="mu">Nombre</span><b>${esc(nombre)}</b></div>${negocio?`<div><span class="mu">Negocio</span><b>${esc(negocio)}</b></div>`:''}<div><span class="mu">Correo</span><b>${esc(correo)}</b></div><div><span class="mu">Contraseña</span><b>${esc(pass)}</b></div>${code?`<div><span class="mu">Código</span><b class="code" style="font-size:15px">${fmtCod(code)}</b></div><div><span class="mu">Licencia</span><b>${lic}</b></div>`:''}</div>
+    <button class="btn pri block" id="sh">${ic('share','s')} Enviar datos por WhatsApp</button><button class="btn block" id="cp" style="margin-top:8px">${ic('copy','s')} Copiar</button><button class="btn ghost block" id="ok" style="margin-top:8px">Listo</button>`;
+    $('sh').onclick=()=>compartir(txt);$('cp').onclick=()=>copiar(txt);$('ok').onclick=cerrar;
+   }catch(e){$('cErr').textContent=errTxt(e);btn.disabled=false}};
+ });
+}
+async function crearCuenta(nombre,negocio,correo,pass){
+ let sec;try{sec=firebase.app('sec')}catch(e){sec=firebase.initializeApp(window.FIREBASE_CONFIG,'sec')}
+ const sa=sec.auth();try{await sa.setPersistence(firebase.auth.Auth.Persistence.NONE)}catch(e){}
+ const cr=await sa.createUserWithEmailAndPassword(correo,pass);const uid=cr.user.uid;const now=Date.now();
+ try{await sec.firestore().collection('mn_cuentas').doc(uid).set({rol:'super',nombre,negocio,correo,superId:'',activa:false,vence:0,codigo:'',creado:now,solicitado:0,creadoPor:'admin'})}
+ finally{try{await sa.signOut()}catch(e){}}
+ return uid;
 }
 function mostrarCodigo(k){
  S.mostrandoCod=true;
