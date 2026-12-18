@@ -184,7 +184,9 @@ function pLogin(nuevo){
  <h3 style="margin:2px 0 14px">${nuevo?'Crear cuenta de administrador':'Entrar como administrador'}</h3>
  <form id="fL"><label class="f"><span>Correo</span><input name="email" type="email" required></label><label class="f"><span>Contraseña</span><input name="pass" type="password" minlength="6" required></label>
  <div class="err" id="lErr"></div><button class="btn pri block">${nuevo?'Crear cuenta':'Entrar'}</button></form>
- <button class="btn ghost block" id="alt" style="margin-top:8px">${nuevo?'Ya tengo cuenta':'Crear cuenta nueva'}</button></div></div>`;
+ <button class="btn ghost block" id="alt" style="margin-top:8px">${nuevo?'Ya tengo cuenta':'Crear cuenta nueva'}</button>
+ <button class="btn ghost block" id="olv" style="margin-top:2px">Olvidé mi contraseña</button></div></div>`;
+ $('olv').onclick=()=>{const em=$('fL').email.value.trim();if(!em){$('lErr').textContent='Escribe tu correo primero';return}$('lErr').textContent='Enviando…';AUTH.sendPasswordResetEmail(em).then(()=>{$('lErr').textContent='Listo. Revisa tu correo (también en Spam) para poner una contraseña nueva.'}).catch(e=>{$('lErr').textContent=errTxt(e)})};
  $('alt').onclick=()=>pLogin(!nuevo);
  $('fL').onsubmit=ev=>{ev.preventDefault();const f=ev.target;$('lErr').textContent=nuevo?'Creando…':'Entrando…';(nuevo?AUTH.createUserWithEmailAndPassword(f.email.value.trim(),f.pass.value):AUTH.signInWithEmailAndPassword(f.email.value.trim(),f.pass.value)).catch(e=>{$('lErr').textContent=errTxt(e)})};
 }
