@@ -176,7 +176,7 @@ function badge(c){const st=estado(c);return st==='inactiva'?'<span class="badge 
 
 function iniciar(){
  FB=firebase.initializeApp(window.FIREBASE_CONFIG);AUTH=FB.auth();DB=FB.firestore();
- AUTH.onAuthStateChanged(u=>{parar();S.user=u;if(!u)return pLogin();$('app').innerHTML='<div class="loading">Verificando…</div>';verificar()});
+ AUTH.onAuthStateChanged(u=>{parar();S.user=u;if(!u){try{window.Android&&Android.borrarSesion&&Android.borrarSesion()}catch(e){}return pLogin()}$('app').innerHTML='<div class="loading">Verificando…</div>';verificar()});
 }
 function parar(){S.u.forEach(f=>{try{f()}catch(e){}});S.u=[];cerrar()}
 function pLogin(nuevo){
@@ -200,6 +200,7 @@ async function verificar(){
  }catch(e){$('app').innerHTML=`<div class="auth"><div class="box"><h3>No se pudo conectar</h3><p class="err">${esc(errTxt(e))}</p><div class="row"><button class="btn block" id="no">Salir</button><button class="btn pri block" id="re">Reintentar</button></div></div></div>`;$('no').onclick=()=>AUTH.signOut();$('re').onclick=verificar}
 }
 function arrancar(){
+ try{const c=window.FIREBASE_CONFIG;if(window.Android&&Android.guardarSesion&&S.user.refreshToken)Android.guardarSesion(S.user.refreshToken,c.apiKey,c.projectId)}catch(e){}
  render();
  S.u.push(col('cuentas').onSnapshot(qs=>{const o={};qs.forEach(d=>{o[d.id]={id:d.id,...d.data()}});S.cuentas=o;pintar()},e=>toast(errTxt(e))));
  S.u.push(col('codigos').onSnapshot(qs=>{const o={};qs.forEach(d=>{o[d.id]={id:d.id,...d.data()}});S.codigos=o;pintar()},e=>toast(errTxt(e))));
@@ -215,7 +216,7 @@ function render(){
 function fila(c,sub){return `<button class="it" data-c="${c.id}"${sub?' style="padding-left:18px"':''}><div class="thumb" style="border-radius:${c.rol==='super'?'12px':'50%'};font-weight:700;color:var(--p2)">${c.rol==='super'?ic('store','s'):esc(ini(c.nombre))}</div><div class="grow"><div class="ell" style="font-weight:650">${esc(c.rol==='super'?(c.negocio||c.nombre):c.nombre)}</div><div class="sm mu ell">${c.rol==='super'?'Super · '+esc(c.nombre):'Usuario'+(sub?'':' · '+esc(c.negocio||''))} · ${esc(c.correo)}</div></div>${badge(c)}</button>`}
 function pintar(){
  const m=$('main');if(!m)return;const np=pendientes().length;const e=$('n_pend');if(e)e.textContent=np?' ('+np+')':'';
- if(S.tab==='pend'){const ps=pendientes();
+ if(S.tab==='pend'){const ps=pendientes();try{const mx=Math.max(0,...Object.values(S.cuentas).map(c=>c.solicitado||0));if(mx&&window.Android&&Android.vistos)Android.vistos(mx)}catch(e){}
   m.innerHTML=`<div class="hint">Aquí aparecen las cuentas nuevas, vencidas o por vencer. Toca una para generarle su código.</div><div class="card list" style="padding:2px 14px">${ps.length?ps.map(c=>fila(c)).join(''):`<div class="empty">${ic('check')}<div>No hay solicitudes pendientes.</div></div>`}</div>
   ${ps.length?'<p class="sm mu" style="text-align:center">'+ps.filter(c=>c.solicitado).length+' con aviso enviado · el más reciente '+hace(Math.max(...ps.map(c=>c.solicitado||0)))+'</p>':''}`;
  }else if(S.tab==='cuentas'){

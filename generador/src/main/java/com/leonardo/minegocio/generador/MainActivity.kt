@@ -1,6 +1,16 @@
 package com.leonardo.minegocio.generador
 
+import android.Manifest
 import android.annotation.SuppressLint
+import android.content.pm.PackageManager
+import android.os.Build
+import androidx.core.content.ContextCompat
+import androidx.work.Constraints
+import androidx.work.ExistingPeriodicWorkPolicy
+import androidx.work.NetworkType
+import androidx.work.PeriodicWorkRequestBuilder
+import androidx.work.WorkManager
+import java.util.concurrent.TimeUnit
 import android.content.ActivityNotFoundException
 import android.content.ClipData
 import android.content.ClipboardManager
@@ -41,9 +51,27 @@ class MainActivity : AppCompatActivity() {
             archivoCallback = null
         }
 
+    private val pedirPermiso =
+        registerForActivityResult(ActivityResultContracts.RequestPermission()) { }
+
+    private fun programarRevision() {
+        val req = PeriodicWorkRequestBuilder<RevisarSolicitudes>(15, TimeUnit.MINUTES)
+            .setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build())
+            .build()
+        WorkManager.getInstance(this)
+            .enqueueUniquePeriodicWork("revisar_solicitudes", ExistingPeriodicWorkPolicy.KEEP, req)
+    }
+
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+
+        if (Build.VERSION.SDK_INT >= 33 &&
+            ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS)
+            != PackageManager.PERMISSION_GRANTED
+        ) {
+            pedirPermiso.launch(Manifest.permission.POST_NOTIFICATIONS)
+        }
 
         val loader = WebViewAssetLoader.Builder()
             .addPathHandler("/assets/", WebViewAssetLoader.AssetsPathHandler(this))
@@ -132,6 +160,33 @@ class MainActivity : AppCompatActivity() {
     }
 
     inner class Puente {
+        /** Guarda la sesión del administrador para revisar solicitudes en segundo plano. */
+        @JavascriptInterface
+        fun guardarSesion(refreshToken: String, apiKey: String, projectId: String) {
+            val p = getSharedPreferences(RevisarSolicitudes.PREFS, MODE_PRIVATE)
+            val e = p.edit()
+                .putString("rt", refreshToken)
+                .putString("key", apiKey)
+                .putString("project", projectId)
+            if (p.getLong("ultimo", 0L) == 0L) e.putLong("ultimo", System.currentTimeMillis())
+            e.apply()
+            runOnUiThread { programarRevision() }
+        }
+
+        @JavascriptInterface
+        fun borrarSesion() {
+            getSharedPreferences(RevisarSolicitudes.PREFS, MODE_PRIVATE).edit().clear().apply()
+            WorkManager.getInstance(this@MainActivity).cancelUniqueWork("revisar_solicitudes")
+        }
+
+        /** Marca como vistas las solicitudes hasta esa fecha (para no avisar de nuevo). */
+        @JavascriptInterface
+        fun vistos(hasta: Double) {
+            val p = getSharedPreferences(RevisarSolicitudes.PREFS, MODE_PRIVATE)
+            val t = hasta.toLong()
+            if (t > p.getLong("ultimo", 0L)) p.edit().putLong("ultimo", t).apply()
+        }
+
         @JavascriptInterface
         fun copiar(texto: String) {
             runOnUiThread {
